@@ -85,6 +85,31 @@ h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
 @keyframes blink { 50% { opacity: 0; } }
 .badge.pending { background: var(--bg3); color: var(--text3); }
 .empty { padding: 40px 16px; text-align: center; font-size: 14px; color: var(--text2); }
+
+/* compact deck selectors */
+.deck-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.deck-sel { flex:1; font-size:14px; font-family:inherit; padding:8px 10px; border-radius:var(--r); border:0.5px solid var(--border2); background:var(--bg); color:var(--text); cursor:pointer; }
+.custom-row { margin-bottom:12px; }
+.custom-row label { font-size:12px; color:var(--text3); display:block; margin-bottom:5px; }
+.custom-row textarea { width:100%; height:100px; font-size:12px; font-family:monospace; resize:vertical; padding:7px; border-radius:var(--r); border:0.5px solid var(--border2); background:var(--bg2); color:var(--text); }
+
+/* tournament */
+.tourn-section { margin-top:28px; border-top:0.5px solid var(--border); padding-top:20px; }
+.tourn-hdr { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+.tourn-title { font-size:15px; font-weight:500; color:var(--text); margin-bottom:3px; }
+.tourn-sub { font-size:13px; color:var(--text2); }
+.prog-wrap { margin-bottom:14px; }
+.prog-bar { height:5px; background:var(--border); border-radius:3px; margin-bottom:6px; overflow:hidden; }
+.prog-fill { height:100%; background:var(--green); border-radius:3px; transition:width .4s; width:0%; }
+.prog-txt { font-size:13px; color:var(--text2); }
+.lb-wrap { border:0.5px solid var(--border); border-radius:var(--rlg); overflow:hidden; }
+.lb-table { width:100%; border-collapse:collapse; }
+.lb-table th { font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.06em; color:var(--text3); text-align:left; padding:8px 12px; border-bottom:0.5px solid var(--border); background:var(--bg2); }
+.lb-table td { font-size:13px; color:var(--text2); padding:9px 12px; border-bottom:0.5px solid var(--border); }
+.lb-table tr:last-child td { border-bottom:none; }
+.lb-table td:first-child { font-weight:500; color:var(--text); width:36px; }
+.lb-name { font-weight:500; color:var(--text); }
+.lb-pct { font-weight:500; }
 @media (max-width: 520px) {
   .selector-grid, .matchup-bar { grid-template-columns: 1fr; }
   .vs { display: none; }
@@ -97,61 +122,22 @@ h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
 <h1>Matchup Simulator</h1>
 <p class="sub">Any deck vs any deck — Pauper powered by Claude</p>
 
-<div class="matchup-bar">
-  <div class="deck-badge">
-    <p class="dname" id="a-name" style="color:var(--text3)">Pick Deck A</p>
-    <p class="ddesc" id="a-desc">Select below</p>
-  </div>
+<div class="deck-row">
+  <select class="deck-sel" id="sel-a" onchange="pickSel('a')">
+    <option value="">— Deck A —</option>
+  </select>
   <div class="vs">vs</div>
-  <div class="deck-badge">
-    <p class="dname" id="b-name" style="color:var(--text3)">Pick Deck B</p>
-    <p class="ddesc" id="b-desc">Select below</p>
-  </div>
+  <select class="deck-sel" id="sel-b" onchange="pickSel('b')">
+    <option value="">— Deck B —</option>
+  </select>
 </div>
-
-<div class="selector-grid">
-  <div class="selector-panel">
-    <p class="panel-label">Deck A</p>
-    <div class="pills" id="pills-a">
-      <button class="pill" onclick="pick('a','faeries',this)">Dimir Faeries</button>
-      <button class="pill" onclick="pick('a','burn',this)">Mono-Red Burn</button>
-      <button class="pill" onclick="pick('a','stompy',this)">Green Stompy</button>
-      <button class="pill" onclick="pick('a','affinity',this)">Affinity</button>
-      <button class="pill" onclick="pick('a','cawgates',this)">Caw-Gates</button>
-      <button class="pill" onclick="pick('a','bogles',this)">Bogles</button>
-      <button class="pill" onclick="pick('a','rakdos',this)">Rakdos Madness</button>
-      <button class="pill" onclick="pick('a','pizza',this)">Devoted Pizza</button>
-      <button class="pill" onclick="pick('a','ww',this)">WW Standard</button>
-      <button class="pill" onclick="pick('a','wwskies',this)">WW Skies</button>
-      <button class="pill" onclick="pick('a','wwboros',this)">WW Boros</button>
-      <button class="pill" style="font-style:italic" onclick="pick('a','custom',this)">Custom…</button>
-    </div>
-    <div class="custom-wrap" id="custom-a">
-      <label for="input-a">One card per line — "4 Lightning Bolt"</label>
-      <textarea id="input-a" placeholder="4 Faerie Miscreant&#10;4 Counterspell&#10;5 Island&#10;..."></textarea>
-    </div>
-  </div>
-  <div class="selector-panel">
-    <p class="panel-label">Deck B</p>
-    <div class="pills" id="pills-b">
-      <button class="pill" onclick="pick('b','faeries',this)">Dimir Faeries</button>
-      <button class="pill" onclick="pick('b','burn',this)">Mono-Red Burn</button>
-      <button class="pill" onclick="pick('b','stompy',this)">Green Stompy</button>
-      <button class="pill" onclick="pick('b','affinity',this)">Affinity</button>
-      <button class="pill" onclick="pick('b','cawgates',this)">Caw-Gates</button>
-      <button class="pill" onclick="pick('b','bogles',this)">Bogles</button>
-      <button class="pill" onclick="pick('b','rakdos',this)">Rakdos Madness</button>
-      <button class="pill" onclick="pick('b','pizza',this)">Devoted Pizza</button>
-      <button class="pill" onclick="pick('b','ww',this)">WW Standard</button>
-      <button class="pill" onclick="pick('b','wwskies',this)">WW Skies</button>
-      <button class="pill" onclick="pick('b','wwboros',this)">WW Boros</button>
-      <button class="pill" style="font-style:italic" onclick="pick('b','custom',this)">Custom…</button>
-    </div>
-    <div class="custom-wrap" id="custom-b">
-      <label for="input-b">One card per line — "4 Lightning Bolt"</label>
-      <textarea id="input-b" placeholder="4 Squadron Hawk&#10;4 Counterspell&#10;7 Island&#10;..."></textarea>
-    </div>
-  </div>
+<div class="custom-row" id="custom-a-row" style="display:none">
+  <label for="input-a">Deck A — one card per line, e.g. "4 Lightning Bolt"</label>
+  <textarea id="input-a" placeholder="4 Faerie Miscreant&#10;4 Counterspell&#10;5 Island&#10;..."></textarea>
+</div>
+<div class="custom-row" id="custom-b-row" style="display:none">
+  <label for="input-b">Deck B — one card per line, e.g. "4 Lightning Bolt"</label>
+  <textarea id="input-b" placeholder="4 Squadron Hawk&#10;4 Counterspell&#10;7 Island&#10;..."></textarea>
 </div>
 
 <div class="controls">
@@ -163,9 +149,12 @@ h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
 </div>
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
   <input type="checkbox" id="parallel-toggle" style="width:15px;height:15px;cursor:pointer;accent-color:var(--green)">
-  <label for="parallel-toggle" style="font-size:13px;color:var(--text2);cursor:pointer;user-select:none">Run in parallel <span style="color:var(--text3)">(faster but may hit rate limits)</span></label>
-  <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
-    <label for="model-select" style="font-size:13px;color:var(--text2);white-space:nowrap">Model:</label>
+  <label for="parallel-toggle" style="font-size:13px;color:var(--text2);cursor:pointer;user-select:none">Parallel <span style="color:var(--text3)">(faster, may rate-limit)</span></label>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer">
+      <input type="checkbox" id="full-toggle" style="width:15px;height:15px;accent-color:var(--green)">
+      Full detail <span style="color:var(--text3)">(slower)</span>
+    </label>
     <select id="model-select" style="font-size:13px;font-family:inherit;padding:5px 10px;border-radius:var(--r);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer;">
       <option value="claude-haiku-4-5-20251001">Haiku 4.5 — fast</option>
       <option value="claude-sonnet-4-6">Sonnet 4.6 — smarter</option>
@@ -195,20 +184,43 @@ h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
   </div>
 </div>
 
+<div class="tourn-section">
+  <div class="tourn-hdr">
+    <div>
+      <p class="tourn-title">Round-Robin Tournament</p>
+      <p class="tourn-sub">14 meta decks · 91 matchups · 10 games each · 910 total sims</p>
+    </div>
+    <button class="btn primary" id="tourn-btn" onclick="startTournament()">Run overnight →</button>
+  </div>
+  <div class="prog-wrap" id="tourn-prog" style="display:none">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    <p class="prog-txt" id="prog-txt">Starting…</p>
+  </div>
+  <div class="lb-wrap" id="lb-wrap" style="display:none">
+    <table class="lb-table">
+      <thead><tr><th>#</th><th>Deck</th><th>W</th><th>L</th><th>Win%</th><th>Record vs field</th></tr></thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+  </div>
+</div>
+
 <script>
 const DECKS = {
-  faeries:  { name:'Dimir Faeries',     desc:'UB tempo',        color:'#185FA5', list:`4 Faerie Miscreant\n4 Spellstutter Sprite\n4 Ninja of the Deep Hours\n2 Augur of Bolas\n2 Delver of Secrets\n4 Brainstorm\n4 Counterspell\n4 Preordain\n3 Snuff Out\n3 Disfigure\n2 Mutagenic Growth\n2 Snap\n4 Dimir Aqueduct\n4 Contaminated Aquifer\n4 Dismal Backwater\n5 Island\n5 Swamp` },
-  burn:     { name:'Mono-Red Burn',     desc:'Red aggro',       color:'#c0392b', list:`4 Rift Bolt\n4 Lightning Bolt\n4 Chain Lightning\n4 Lava Spike\n4 Fireblast\n4 Skullcrack\n4 Needle Drop\n4 Searing Blaze\n4 Thermo-Alchemist\n4 Ghitu Lavarunner\n20 Mountain` },
-  stompy:   { name:'Mono-Green Stompy', desc:'Green aggro',     color:'#27ae60', list:`4 Nettle Sentinel\n4 Quirion Ranger\n4 Young Wolf\n4 Nest Invader\n4 Skarrgan Pit-Skulk\n4 Rancor\n4 Hunger of the Howlpack\n4 Vines of Vastwood\n4 Aspect of Hydra\n4 Savage Swipe\n4 Mutagenic Growth\n4 Llanowar Elves\n12 Forest` },
-  affinity: { name:'Affinity',          desc:'Artifact aggro',  color:'#d35400', list:`4 Carapace Forger\n4 Myr Enforcer\n4 Frogmite\n4 Atog\n4 Thoughtcast\n4 Galvanic Blast\n4 Springleaf Drum\n4 Gearseeker Serpent\n4 Chromatic Star\n4 Ichor Wellspring\n4 Darksteel Citadel\n4 Great Furnace\n4 Seat of the Synod\n4 Vault of Whispers\n4 Silverbluff Bridge` },
-  cawgates: { name:'Caw-Gates',         desc:'WU control',      color:'#2980b9', list:`4 Squadron Hawk\n4 Kor Skyfisher\n4 Glint Hawk\n4 Thraben Inspector\n4 Brainstorm\n4 Preordain\n4 Counterspell\n2 Snap\n2 Journey to Nowhere\n2 Prismatic Strands\n4 Azorius Chancery\n4 Basilisk Gate\n4 Azorius Guildgate\n7 Island\n7 Plains` },
-  bogles:   { name:'Bogles',            desc:'Hexproof auras',  color:'#16a085', list:`4 Slippery Bogle\n4 Silhana Ledgewalker\n4 Gladecover Scout\n4 Abundant Growth\n4 Ethereal Armor\n4 Spider Umbra\n4 Hyena Umbra\n4 Spirit Mantle\n4 Rancor\n4 Ancestral Mask\n4 Utopia Sprawl\n4 Aura Gnarlid\n6 Forest\n6 Plains` },
-  rakdos:   { name:'Rakdos Madness',    desc:'BR madness burn', color:'#8e1a2e', list:`4 Insolent Neonate\n4 Merchant of the Vale\n4 Blazing Rootwalla\n4 Alms of the Vein\n4 Fiery Temper\n4 Lightning Bolt\n4 Chain Lightning\n4 Rift Bolt\n4 Bump in the Night\n4 Reckless Impulse\n4 Rakdos Carnarium\n4 Bloodfell Caves\n6 Mountain\n6 Swamp` },
-  pizza:    { name:'Devoted Pizza',     desc:'UGr combo',       color:'#0a7a4a', list:`4 Devoted Druid\n4 Writhing Chrysalis\n3 Guac & Marshmallow Pizza\n4 Cryogen Relic\n4 Abundant Growth\n4 Preordain\n2 Ponder\n2 Lorien Revealed\n1 Tamiyo's Safekeeping\n3 Retraction Helix\n2 Dispel\n2 First Day of Class\n4 Perilous Research\n2 Mystical Teachings\n4 Bountiful Landscape\n1 Rimewood Falls\n1 Volatile Fjord\n6 Island\n2 Forest\n1 Mountain\n4 Khalni Garden` },
+  faeries:  { name:'Dimir Faeries',     desc:'UB tempo',                    color:'#185FA5', list:`4 Faerie Miscreant\n4 Spellstutter Sprite\n4 Ninja of the Deep Hours\n2 Augur of Bolas\n2 Delver of Secrets\n4 Brainstorm\n4 Counterspell\n4 Preordain\n3 Snuff Out\n3 Disfigure\n2 Mutagenic Growth\n2 Snap\n4 Dimir Aqueduct\n4 Contaminated Aquifer\n4 Dismal Backwater\n5 Island\n5 Swamp` },
+  mublu:    { name:'Mono Blue Tempo',   desc:'U tempo · Tolarian Terror',   color:'#1A6FA8', list:`4 Tolarian Terror\n4 Cryptic Serpent\n4 Delver of Secrets\n4 Brainstorm\n4 Mental Note\n4 Thought Scour\n3 Ponder\n4 Lorien Revealed\n2 Sleep of the Dead\n2 Spell Pierce\n2 Disrupt\n2 Deem Inferior\n1 Dispel\n4 Counterspell\n16 Island` },
+  izzfae:   { name:'Izzet Faeries',     desc:'UR tempo · Skred + Faeries',  color:'#2874A6', list:`4 Faerie Seer\n2 Moon-Circuit Hacker\n3 Augur of Bolas\n4 Spellstutter Sprite\n2 Crimson Fleet Commodore\n2 Ninja of the Deep Hours\n2 Sewer-veillance Cam\n1 Relic of Progenitus\n4 Lorien Revealed\n3 Lightning Bolt\n4 Brainstorm\n4 Skred\n2 Dispel\n4 Counterspell\n1 Fire // Ice\n1 Perilous Landscape\n4 Volatile Fjord\n2 Snow-Covered Mountain\n11 Snow-Covered Island` },
+  mragg:    { name:'Mono Red Aggro',    desc:'R pingers · Kessig engine',   color:'#C0392B', list:`4 Clockwork Percussionist\n4 Kessig Flamebreather\n4 Thermo-Alchemist\n4 Implement of Combustion\n4 End the Festivities\n2 Lava Spike\n4 Reckless Impulse\n2 Skewer the Critics\n4 Lightning Bolt\n4 Galvanic Blast\n4 Needle Drop\n2 Fireblast\n4 Great Furnace\n14 Mountain` },
+  gxburn:   { name:'Grixis Burn',       desc:'R madness burn · Voldaren',   color:'#943126', list:`4 Voldaren Epicure\n4 Sneaky Snacker\n4 Kessig Flamebreather\n3 Guttersnipe\n4 Faithless Looting\n4 Grab the Prize\n4 Highway Robbery\n4 Lightning Bolt\n4 Lava Dart\n4 Fiery Temper\n3 Fireblast\n18 Mountain` },
+  gxaff:    { name:'Grixis Affinity',   desc:'UBR artifacts · value engine', color:'#CA6F1E', list:`3 Krark-Clan Shaman\n4 Refurbished Familiar\n4 Utrom Monitor\n4 Myr Enforcer\n3 Blood Fountain\n3 Nihil Spellbomb\n4 Ichor Wellspring\n1 Makeshift Munitions\n4 Thoughtcast\n3 Toxin Analysis\n4 Galvanic Blast\n4 Reckoner's Bargain\n2 Silverbluff Bridge\n4 Mistvault Bridge\n4 Drossforge Bridge\n3 Seat of the Synod\n4 Vault of Whispers\n2 Great Furnace` },
+  grponza:  { name:'Gruul Ponza',       desc:'RG ramp · land destruction',  color:'#1E8449', list:`4 Arbor Elf\n2 Eldrazi Repurposer\n4 Writhing Chrysalis\n4 Avenging Hunter\n2 Generous Ent\n4 Boarding Party\n2 Annoyed Altisaur\n4 Wild Growth\n4 Utopia Sprawl\n2 Malevolent Rumble\n4 Thermokarst\n4 Stone Rain\n4 Mwonvuli Acid-Moss\n1 Wooded Ridgeline\n14 Forest\n1 Mountain` },
+  golgari:  { name:'Golgari Gardens',   desc:'BG midrange · Crypt Rats',    color:'#145A32', list:`3 Crypt Rats\n1 Thorn of the Black Rose\n1 Avenging Hunter\n3 Troll of Khazad-dum\n2 Campfire\n3 Tithing Blade\n2 Lembas\n4 Ichor Wellspring\n4 Defile\n3 Eviscerator's Insight\n4 Fanatical Offering\n2 Reckoner's Bargain\n4 Cast Down\n2 Snuff Out\n1 Haunted Mire\n2 Witch's Cottage\n13 Swamp\n4 Khalni Garden\n1 Bojuka Bog\n1 Golgari Rot Farm` },
+  selgates: { name:'Selesnya Gates',    desc:'GW gates · Guardian deathtouch', color:'#117A65', list:`4 Sacred Cat\n4 Outlaw Medic\n3 Gatecreeper Vine\n4 Guardian of the Guildpact\n4 Journey to Nowhere\n4 Armadillo Cloak\n4 Malevolent Rumble\n4 Midnight Tilling\n4 Thraben Charm\n4 Prismatic Strands\n4 Basilisk Gate\n2 Heap Gate\n4 Manor Gate\n4 Citadel Gate\n3 Forest\n2 Plains\n2 Selesnya Guildgate` },
+  pizza:    { name:'Devoted Pizza',     desc:'UGr combo',                   color:'#0A7A4A', list:`4 Devoted Druid\n4 Writhing Chrysalis\n3 Guac & Marshmallow Pizza\n4 Cryogen Relic\n4 Abundant Growth\n4 Preordain\n2 Ponder\n2 Lorien Revealed\n1 Tamiyo's Safekeeping\n3 Retraction Helix\n2 Dispel\n2 First Day of Class\n4 Perilous Research\n2 Mystical Teachings\n4 Bountiful Landscape\n1 Rimewood Falls\n1 Volatile Fjord\n6 Island\n2 Forest\n1 Mountain\n4 Khalni Garden` },
   ww:       { name:'WW Standard',       desc:'Mono-white aggro · inspector engine', color:'#b5924a', list:`4 Novice Inspector\n4 Lunarch Veteran\n4 Thraben Inspector\n4 Raffine's Informant\n4 Kor Skyfisher\n3 Leonardo, Big Brother\n4 Militia Bugler\n4 Battle Screech\n4 Thraben Charm\n3 Prismatic Strands\n2 Journey to Nowhere\n2 Guardians' Pledge\n2 Idyllic Grange\n16 Plains` },
   wwskies:  { name:'WW Skies',          desc:'Mono-white · Squadron Hawk flyers', color:'#6b9ec9', list:`4 Novice Inspector\n4 Lunarch Veteran\n4 Thraben Inspector\n4 Raffine's Informant\n4 Kor Skyfisher\n4 Squadron Hawk\n2 Leonardo, Big Brother\n4 Battle Screech\n4 Thraben Charm\n3 Prismatic Strands\n3 Guardians' Pledge\n2 Idyllic Grange\n18 Plains` },
   wwboros:  { name:'WW Boros',          desc:'White-Red · Rally the Peasants finisher', color:'#c04a1a', list:`4 Novice Inspector\n4 Lunarch Veteran\n4 Thraben Inspector\n4 Raffine's Informant\n4 Kor Skyfisher\n3 Leonardo, Big Brother\n3 Militia Bugler\n4 Battle Screech\n4 Thraben Charm\n3 Prismatic Strands\n3 Rally the Peasants\n4 Boros Garrison\n16 Plains` },
-  custom:   { name:'Custom Deck',       desc:'User list',       color:'#8e44ad', list:'' }
+  rakburn:  { name:'Rakdos Burn',       desc:'BR madness · Alms of the Vein', color:'#7B241C', list:`4 Voldaren Epicure\n4 Sneaky Snacker\n4 Kitchen Imp\n1 End the Festivities\n4 Faithless Looting\n4 Grab the Prize\n4 Highway Robbery\n4 Vampire's Kiss\n4 Alms of the Vein\n4 Lightning Bolt\n4 Fiery Temper\n3 Razortrap Gorge\n4 Jagged Barrens\n5 Swamp\n7 Mountain` },
+  custom:   { name:'Custom Deck',       desc:'User list',                   color:'#8e44ad', list:'' }
 };
 
 const sel = { a: null, b: null };
@@ -216,17 +228,29 @@ const stats = { n:0, aw:0, bw:0 };
 let busy = false;
 let abortController = null;
 const MAX_RETRIES = 3;
+const TOURN_KEYS = ['faeries','mublu','izzfae','mragg','gxburn','gxaff','grponza','golgari','selgates','pizza','rakburn','ww','wwskies','wwboros'];
 
-function pick(side, key, el) {
-  document.querySelectorAll(`#pills-${side} .pill`).forEach(p => p.classList.remove('active'));
-  el.classList.add('active');
-  sel[side] = key;
-  const d = DECKS[key];
-  document.getElementById(`${side}-name`).textContent = d.name;
-  document.getElementById(`${side}-name`).style.color = d.color;
-  document.getElementById(`${side}-desc`).textContent = d.desc;
-  document.getElementById(`custom-${side}`).style.display = key === 'custom' ? 'block' : 'none';
-  document.getElementById(`lbl-${side}w`).textContent = d.name + ' wins';
+// populate selects from DECKS
+function populateSelects() {
+  ['sel-a','sel-b'].forEach(id => {
+    const s = document.getElementById(id);
+    Object.entries(DECKS).forEach(([k, d]) => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = d.name;
+      s.appendChild(o);
+    });
+  });
+}
+populateSelects();
+
+function pickSel(side) {
+  const key = document.getElementById(`sel-${side}`).value;
+  sel[side] = key || null;
+  const d = key ? DECKS[key] : null;
+  document.getElementById(`custom-${side}-row`).style.display = key === 'custom' ? 'block' : 'none';
+  if (key) {
+    document.getElementById(`lbl-${side}w`).textContent = d.name + ' wins';
+  }
   checkReady();
 }
 
@@ -245,6 +269,9 @@ function getName(side) {
   const k = sel[side];
   return k ? DECKS[k].name : `Deck ${side.toUpperCase()}`;
 }
+
+function getListByKey(key) { return DECKS[key]?.list || null; }
+function getNameByKey(key) { return DECKS[key]?.name || key; }
 
 async function go(n) {
   if (!sel.a || !sel.b || busy) return;
@@ -323,8 +350,10 @@ function finalizeEntry(div, data, aWon) {
   badge.textContent = aWon ? 'A wins' : 'B wins';
   title.style.color = '';
   title.innerHTML = `${aWon?na:nb} defeated ${aWon?nb:na} <span class="log-turns">${data.turns} turns</span>`;
-  const moments = (data.key_moments||[]).map(m=>`<li>${m}</li>`).join('');
-  rawEl.outerHTML = `<ul class="moments">${moments}</ul><p class="reason">${data.reasoning||''}</p>`;
+  const moments = data.key_moments?.length
+    ? `<ul class="moments">${data.key_moments.map(m=>`<li>${m}</li>`).join('')}</ul>`
+    : '';
+  rawEl.outerHTML = `${moments}<p class="reason">${data.reasoning||''}</p>`;
 }
 
 function errorEntry(div, msg) {
@@ -354,23 +383,24 @@ async function sim(la, lb, entryEl) {
     'Deck B has a mediocre draw — flooding or missing a key piece'
   ][seed % 5];
 
-  const prompt = `You are a Pauper Magic: The Gathering expert. Simulate one complete game between two decks. Both players play optimally given their draws. Apply real variance.
+  // compress decklist to single line to reduce input tokens
+  const compress = list => list.split('\n').join(', ');
 
-GAME SEED: ${seed}
-VARIANCE SCENARIO: ${scenario}
-
-DECK A — ${getName('a')}:
-${la}
-
-DECK B — ${getName('b')}:
-${lb}
-
-Return ONLY valid JSON — no markdown, no backticks:
-{"winner":"Deck A" or "Deck B","turns":<integer>,"key_moments":["Turn 1: ..."],"reasoning":"<one sentence>"}
-
-key_moments: 3–5 entries with specific card names and life totals.`;
+  const full = document.getElementById('full-toggle').checked;
+  const prompt = `Pauper MTG expert. Simulate one game. Both players play optimally. Apply variance per scenario.
+SEED:${seed} SCENARIO:${scenario}
+Both players mulligan realistically — combo decks mull aggressively for key pieces, aggro keeps any hand with lands and threats, control keeps if it has interaction and mana. A mulligan to 6 or fewer cards should influence the game outcome.
+DECK A — ${getName('a')}: ${compress(la)}
+DECK B — ${getName('b')}: ${compress(lb)}
+${full
+  ? `Return ONLY valid JSON: {"winner":"Deck A" or "Deck B","turns":<integer>,"key_moments":["Turn 1: ..."],"reasoning":"<one sentence>"}
+key_moments: 3–5 entries with specific card names and life totals.`
+  : `Return ONLY valid JSON: {"winner":"Deck A" or "Deck B","turns":<integer>}
+No markdown, no backticks, nothing else.`
+}`;
 
   const model = document.getElementById('model-select').value;
+  const TIMEOUT_MS = 15000; // bail if no tokens for 15s
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     if (abortController?.signal.aborted) return { ok:false, error:'Cancelled.' };
@@ -393,7 +423,7 @@ key_moments: 3–5 entries with specific card names and life totals.`;
         return { ok:false, error:`API ${r.status}: ${errMsg || JSON.stringify(d).slice(0,200)}` };
       }
 
-      // consume SSE stream
+      // consume SSE stream with per-chunk timeout
       const reader = r.body.getReader();
       const decoder = new TextDecoder();
       let accumulated = '';
@@ -401,18 +431,22 @@ key_moments: 3–5 entries with specific card names and life totals.`;
 
       while (true) {
         if (abortController?.signal.aborted) { reader.cancel(); return { ok:false, error:'Cancelled.' }; }
-        const { done, value } = await reader.read();
+
+        // race the next chunk against a timeout
+        const chunkPromise = reader.read();
+        const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), TIMEOUT_MS));
+        const { done, value } = await Promise.race([chunkPromise, timeoutPromise]);
+
         if (done) break;
         buf += decoder.decode(value, { stream: true });
         const lines = buf.split('\n');
-        buf = lines.pop(); // keep incomplete last line
+        buf = lines.pop();
         for (const line of lines) {
           if (!line.startsWith('data: ')) continue;
           const data = line.slice(6).trim();
           if (data === '[DONE]') break;
           try {
             const evt = JSON.parse(data);
-            // check for rate limit in error events
             if (evt.type === 'error') {
               const em = evt.error?.message || '';
               if (em.toLowerCase().includes('rate limit') && attempt < MAX_RETRIES) {
@@ -441,6 +475,10 @@ key_moments: 3–5 entries with specific card names and life totals.`;
 
     } catch(e) {
       if (e.name === 'AbortError') return { ok:false, error:'Cancelled.' };
+      if (e.message === 'TIMEOUT') {
+        if (attempt < MAX_RETRIES) { updateRaw(`Timed out — retrying… (${attempt+1}/${MAX_RETRIES})`); continue; }
+        return { ok:false, error:'Request timed out after 15s. Try again.' };
+      }
       if (attempt === MAX_RETRIES) return { ok:false, error:e.message||String(e) };
       const wait = (2 ** attempt) * 1000;
       updateRaw(`Error — retrying in ${Math.round(wait/1000)}s…`);
@@ -448,6 +486,220 @@ key_moments: 3–5 entries with specific card names and life totals.`;
     }
   }
 }
+
+
+
+
+
+// ── TOURNAMENT ──────────────────────────────────────────────
+let tournBusy = false;
+let tournAbort = null;
+const TOURN_STORAGE_KEY = 'pauper-tournament-v1';
+const GAMES_PER_MATCHUP = 10;
+const GAME_RETRIES = 3;       // retries per game on top of simRaw's own retries
+const RETRY_BASE_WAIT = 5000; // ms — multiplied by attempt number
+const GAME_GAP = 1200;        // ms between games
+
+function tournPairs() {
+  const pairs = [];
+  for (let i = 0; i < TOURN_KEYS.length; i++)
+    for (let j = i+1; j < TOURN_KEYS.length; j++)
+      pairs.push([TOURN_KEYS[i], TOURN_KEYS[j]]);
+  return pairs; // 45 pairs
+}
+
+async function startTournament() {
+  if (tournBusy || busy) return;
+
+  // check for saved progress
+  let savedState = null;
+  try {
+    const saved = await window.storage.get(TOURN_STORAGE_KEY);
+    if (saved && saved.value) {
+      savedState = JSON.parse(saved.value);
+      const total = TOURN_KEYS.length * (TOURN_KEYS.length - 1) / 2 * GAMES_PER_MATCHUP;
+      const done = (savedState.completed || 0) + (savedState.failed || 0);
+      const resume = confirm('Found saved tournament progress: ' + done + '/' + total + ' games done.\n\nResume where you left off?\n(Cancel = start fresh)');
+      if (!resume) {
+        savedState = null;
+        try { await window.storage.delete(TOURN_STORAGE_KEY); } catch(e) {}
+      }
+    }
+  } catch(e) {}
+
+  const pairs = tournPairs();
+  const totalGames = pairs.length * GAMES_PER_MATCHUP;
+
+  // init or restore wins
+  const wins = {};
+  TOURN_KEYS.forEach(k => wins[k] = {w:0, l:0});
+  let startPair = 0, startGame = 0, completedGames = 0, failedGames = 0;
+
+  if (savedState) {
+    Object.entries(savedState.wins || {}).forEach(([k,v]) => { if (wins[k]) wins[k] = v; });
+    startPair  = savedState.pairIndex  || 0;
+    startGame  = savedState.gameIndex  || 0;
+    completedGames = savedState.completed || 0;
+    failedGames    = savedState.failed    || 0;
+  }
+
+  tournBusy = true;
+  tournAbort = new AbortController();
+  const btn = document.getElementById('tourn-btn');
+  btn.textContent = 'Cancel tournament';
+  btn.onclick = () => tournAbort.abort();
+  document.getElementById('tourn-prog').style.display = 'block';
+  document.getElementById('lb-wrap').style.display = 'block';
+  if (savedState) renderLeaderboard(wins, completedGames, failedGames);
+
+  const setTxt = t => { document.getElementById('prog-txt').textContent = t; };
+  const setPct = p => { document.getElementById('prog-fill').style.width = Math.min(100, p) + '%'; };
+
+  outer:
+  for (let p = startPair; p < pairs.length; p++) {
+    if (tournAbort.signal.aborted) break;
+    const [ka, kb] = pairs[p];
+    const na = getNameByKey(ka), nb = getNameByKey(kb);
+    const la = getListByKey(ka), lb = getListByKey(kb);
+    const gStart = (p === startPair) ? startGame : 0;
+
+    for (let g = gStart; g < GAMES_PER_MATCHUP; g++) {
+      if (tournAbort.signal.aborted) break outer;
+
+      const done = completedGames + failedGames;
+      setPct((done / totalGames) * 100);
+      setTxt('Matchup ' + (p+1) + '/' + pairs.length + ' \xb7 Game ' + (g+1) + '/' + GAMES_PER_MATCHUP + ' \xb7 ' + na + ' vs ' + nb + (failedGames > 0 ? ' \u2014 \u26a0 ' + failedGames + ' failed' : ''));
+
+      // per-game retry loop: GAME_RETRIES extra attempts if the game fails
+      let success = false;
+      for (let attempt = 0; attempt <= GAME_RETRIES; attempt++) {
+        if (tournAbort.signal.aborted) break;
+
+        if (attempt > 0) {
+          const w = RETRY_BASE_WAIT * attempt;
+          setTxt('Game failed \u2014 waiting ' + (w/1000) + 's before retry ' + attempt + '/' + GAME_RETRIES + ' \xb7 ' + na + ' vs ' + nb);
+          await sleep(w);
+          if (tournAbort.signal.aborted) break;
+        }
+
+        const res = await simRaw(la, lb, na, nb);
+        if (res.error === 'Cancelled.') break;
+
+        if (res.ok) {
+          const aWon = res.data.winner === 'Deck A';
+          if (aWon) { wins[ka].w++; wins[kb].l++; } else { wins[kb].w++; wins[ka].l++; }
+          completedGames++;
+          success = true;
+          renderLeaderboard(wins, completedGames, failedGames);
+          break;
+        }
+
+        // extra wait on rate limit
+        if (res.isRate) {
+          const rw = RETRY_BASE_WAIT * (attempt + 2);
+          setTxt('Rate limited \u2014 waiting ' + (rw/1000) + 's\u2026 (' + na + ' vs ' + nb + ')');
+          await sleep(rw);
+        }
+      }
+
+      if (!success && !tournAbort.signal.aborted) failedGames++;
+
+      // persist progress after every game
+      try {
+        const nxt = g + 1;
+        await window.storage.set(TOURN_STORAGE_KEY, JSON.stringify({
+          wins,
+          pairIndex:  nxt >= GAMES_PER_MATCHUP ? p + 1 : p,
+          gameIndex:  nxt >= GAMES_PER_MATCHUP ? 0     : nxt,
+          completed:  completedGames,
+          failed:     failedGames
+        }));
+      } catch(e) {}
+
+      if (!tournAbort.signal.aborted) await sleep(GAME_GAP);
+    }
+  }
+
+  const cancelled = tournAbort.signal.aborted;
+  setPct(cancelled ? ((completedGames + failedGames) / totalGames * 100) : 100);
+  const summary = completedGames + ' games' + (failedGames > 0 ? ' \u2014 \u26a0 ' + failedGames + ' failed' : '');
+  setTxt(cancelled ? ('Paused \u2014 ' + summary + '. Reopen to resume.') : ('\u2713 Complete \u2014 ' + summary));
+  if (!cancelled) try { await window.storage.delete(TOURN_STORAGE_KEY); } catch(e) {}
+  renderLeaderboard(wins, completedGames, failedGames);
+  tournBusy = false; tournAbort = null;
+  btn.textContent = cancelled ? 'Resume tournament \u2192' : 'Run again \u2192';
+  btn.onclick = startTournament;
+}
+
+function renderLeaderboard(wins, completed, failed) {
+  const sorted = TOURN_KEYS.slice().sort((a, b) => {
+    const ra = wins[a].w / Math.max(1, wins[a].w + wins[a].l);
+    const rb = wins[b].w / Math.max(1, wins[b].w + wins[b].l);
+    return rb - ra;
+  });
+  document.getElementById('lb-body').innerHTML = sorted.map((k, i) => {
+    const d = DECKS[k], w = wins[k].w, l = wins[k].l, n = w + l;
+    const pct = n > 0 ? Math.round((w/n)*100) : null;
+    const col = pct === null ? 'var(--text3)' : pct >= 55 ? 'var(--green)' : pct <= 45 ? 'var(--red)' : 'var(--text)';
+    return '<tr><td>' + (i+1) + '</td><td><span class="lb-name" style="color:' + d.color + '">' + d.name + '</span></td><td>' + w + '</td><td>' + l + '</td><td class="lb-pct" style="color:' + col + '">' + (pct !== null ? pct + '%' : '\u2014') + '</td><td style="font-size:12px;color:var(--text3)">' + w + '\u2013' + l + ' of ' + n + '</td></tr>';
+  }).join('');
+}
+
+async function simRaw(la, lb, na, nb) {
+  if (tournAbort && tournAbort.signal.aborted) return {ok:false, error:'Cancelled.'};
+  const seed = Math.floor(Math.random() * 100000);
+  const scenario = [
+    'Deck A draws well above average',
+    'Deck B draws well above average',
+    'Both players draw average hands',
+    'Deck A has a mediocre draw',
+    'Deck B has a mediocre draw'
+  ][seed % 5];
+  const compress = list => list.split('\n').join(', ');
+  const prompt = 'Pauper MTG expert. Simulate one game. Optimal play. Realistic mulligans.\nSEED:' + seed + ' SCENARIO:' + scenario + '\nDECK A \u2014 ' + na + ': ' + compress(la) + '\nDECK B \u2014 ' + nb + ': ' + compress(lb) + '\nReturn ONLY valid JSON: {"winner":"Deck A" or "Deck B","turns":<integer>}';
+  const model = document.getElementById('model-select').value;
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    if (tournAbort && tournAbort.signal.aborted) return {ok:false, error:'Cancelled.'};
+    try {
+      const timeout = ms => new Promise((_,rej) => setTimeout(() => rej(new Error('TIMEOUT')), ms));
+      const r = await Promise.race([
+        fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({model, max_tokens: 64, stream: false, messages: [{role:'user', content:prompt}]})
+        }),
+        timeout(20000)
+      ]);
+      const d = await Promise.race([r.json().catch(() => ({})), timeout(10000)]);
+      const errMsg = (d && d.error && d.error.message) || '';
+      const isRate = r.status === 429 || errMsg.toLowerCase().includes('rate limit');
+      if (isRate) {
+        if (attempt === MAX_RETRIES) return {ok:false, error:'rate limit', isRate:true};
+        await sleep(Math.pow(2, attempt) * 3000 + Math.random() * 1000);
+        continue;
+      }
+      if (!r.ok) return {ok:false, error:'HTTP ' + r.status + ': ' + errMsg};
+      if (!d.content) return {ok:false, error:'No content in response'};
+      const raw = d.content.map(b => b.text || '').join('').trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '').trim();
+      const parsed = JSON.parse(raw);
+      if (!parsed.winner) return {ok:false, error:'Missing winner field'};
+      return {ok:true, data:parsed};
+    } catch(e) {
+      if (e.name === 'AbortError') return {ok:false, error:'Cancelled.'};
+      if (e.message === 'TIMEOUT') {
+        if (attempt === MAX_RETRIES) return {ok:false, error:'Request timed out after 20s'};
+        await sleep(3000); continue;
+      }
+      if (attempt === MAX_RETRIES) return {ok:false, error: e.message || String(e)};
+      await sleep(Math.pow(2, attempt) * 2000);
+    }
+  }
+  return {ok:false, error:'Max retries exceeded'};
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// ── END TOURNAMENT ───────────────────────────────────────────
 
 function refreshStats() {
   document.getElementById('s-n').textContent = stats.n;
