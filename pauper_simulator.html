@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pauper Matchup Simulator</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --bg2: #f5f4f0; --bg3: #e8e7e3;
+  --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+  --border: rgba(0,0,0,0.11); --border2: rgba(0,0,0,0.2);
+  --green: #0F6E56; --green-bg: #E1F5EE; --green-text: #085041;
+  --red: #A32D2D; --red-bg: #FCEBEB; --red-text: #501313;
+  --warn: #BA7517; --warn-bg: #FAEEDA; --warn-text: #633806;
+  --r: 8px; --rlg: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e1c; --bg2: #2a2a28; --bg3: #343432;
+    --text: #f0efe9; --text2: #b4b2a9; --text3: #888780;
+    --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.18);
+    --green: #1D9E75; --green-bg: #085041; --green-text: #9FE1CB;
+    --red: #E24B4A; --red-bg: #501313; --red-text: #F7C1C1;
+    --warn: #EF9F27; --warn-bg: #633806; --warn-text: #FAC775;
+  }
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); padding: 24px 20px; max-width: 740px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.sub { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+.matchup-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 20px; }
+.deck-badge { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--rlg); padding: 12px 14px; min-height: 56px; display: flex; flex-direction: column; justify-content: center; }
+.deck-badge .dname { font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+.deck-badge .ddesc { font-size: 12px; color: var(--text2); }
+.vs { font-size: 15px; font-weight: 500; color: var(--text3); text-align: center; }
+.selector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.selector-panel { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--rlg); padding: 14px; }
+.panel-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 10px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { padding: 5px 11px; border-radius: 20px; border: 0.5px solid var(--border2); font-size: 12px; color: var(--text2); background: var(--bg); cursor: pointer; font-family: inherit; transition: all .15s; }
+.pill:hover { color: var(--text); border-color: var(--text3); }
+.pill.active { background: var(--bg3); color: var(--text); font-weight: 500; border-color: var(--text3); }
+.custom-wrap { display: none; margin-top: 10px; }
+.custom-wrap label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 5px; }
+.custom-wrap textarea { width: 100%; height: 110px; font-size: 11px; font-family: monospace; resize: vertical; padding: 7px; border-radius: var(--r); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.btn { padding: 8px 16px; border-radius: var(--r); border: 0.5px solid var(--border2); font-size: 14px; color: var(--text); background: var(--bg); cursor: pointer; font-family: inherit; transition: all .15s; }
+.btn:hover:not(:disabled) { background: var(--bg2); }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn.primary { background: var(--bg2); font-weight: 500; }
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+.btn.ghost { color: var(--text2); font-size: 13px; border-color: var(--border); margin-left: auto; }
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 18px; }
+.stat { background: var(--bg2); border-radius: var(--r); padding: 10px 12px; }
+.stat .lbl { font-size: 11px; color: var(--text3); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat .val { font-size: 20px; font-weight: 500; }
+.val.av { color: var(--green); }
+.val.bv { color: var(--red); }
+.rate-bar { height: 5px; background: var(--border); border-radius: 3px; margin-top: 6px; overflow: hidden; display: flex; }
+.rate-a { height: 100%; background: var(--green); transition: width .4s; border-radius: 3px 0 0 3px; }
+.rate-b { height: 100%; background: var(--red); transition: width .4s; border-radius: 0 3px 3px 0; }
+.log { border: 0.5px solid var(--border); border-radius: var(--rlg); overflow: hidden; }
+.log-hdr { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 0.5px solid var(--border); }
+.log-hdr span { font-size: 13px; font-weight: 500; }
+.log-body { max-height: 480px; overflow-y: auto; }
+.log-entry { padding: 14px 16px; border-bottom: 0.5px solid var(--border); }
+.log-entry:last-child { border-bottom: none; }
+.log-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.badge { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 4px; }
+.badge.a { background: var(--green-bg); color: var(--green-text); }
+.badge.b { background: var(--red-bg); color: var(--red-text); }
+.badge.err { background: var(--warn-bg); color: var(--warn-text); }
+.log-title { font-size: 14px; font-weight: 500; }
+.log-turns { font-size: 12px; color: var(--text2); }
+.moments { list-style: none; margin-bottom: 6px; }
+.moments li { font-size: 13px; color: var(--text2); padding: 2px 0; line-height: 1.55; }
+.moments li::before { content: "→ "; color: var(--text3); }
+.reason { font-size: 13px; color: var(--text2); border-left: 2px solid var(--border2); padding-left: 10px; font-style: italic; line-height: 1.5; }
+.err-msg { font-size: 12px; color: var(--warn); font-family: monospace; margin-top: 4px; word-break: break-all; }
+.spinner-row { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 0.5px solid var(--border); font-size: 14px; color: var(--text2); }
+.spinner { width: 14px; height: 14px; border: 2px solid var(--border2); border-top-color: var(--text2); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { padding: 40px 16px; text-align: center; font-size: 14px; color: var(--text2); }
+@media (max-width: 520px) {
+  .selector-grid, .matchup-bar { grid-template-columns: 1fr; }
+  .vs { display: none; }
+  .stats { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<h1>Matchup Simulator</h1>
+<p class="sub">Any deck vs any deck — Pauper powered by Claude</p>
+
+<div class="matchup-bar">
+  <div class="deck-badge">
+    <p class="dname" id="a-name" style="color:var(--text3)">Pick Deck A</p>
+    <p class="ddesc" id="a-desc">Select below</p>
+  </div>
+  <div class="vs">vs</div>
+  <div class="deck-badge">
+    <p class="dname" id="b-name" style="color:var(--text3)">Pick Deck B</p>
+    <p class="ddesc" id="b-desc">Select below</p>
+  </div>
+</div>
+
+<div class="selector-grid">
+  <div class="selector-panel">
+    <p class="panel-label">Deck A</p>
+    <div class="pills" id="pills-a">
+      <button class="pill" onclick="pick('a','faeries',this)">Dimir Faeries</button>
+      <button class="pill" onclick="pick('a','burn',this)">Mono-Red Burn</button>
+      <button class="pill" onclick="pick('a','stompy',this)">Green Stompy</button>
+      <button class="pill" onclick="pick('a','affinity',this)">Affinity</button>
+      <button class="pill" onclick="pick('a','cawgates',this)">Caw-Gates</button>
+      <button class="pill" onclick="pick('a','bogles',this)">Bogles</button>
+      <button class="pill" onclick="pick('a','rakdos',this)">Rakdos Madness</button>
+      <button class="pill" onclick="pick('a','pizza',this)">Devoted Pizza</button>
+      <button class="pill" onclick="pick('a','ww',this)">WW Standard</button>
+      <button class="pill" onclick="pick('a','wwskies',this)">WW Skies</button>
+      <button class="pill" onclick="pick('a','wwboros',this)">WW Boros</button>
+      <button class="pill" style="font-style:italic" onclick="pick('a','custom',this)">Custom…</button>
+    </div>
+    <div class="custom-wrap" id="custom-a">
+      <label for="input-a">One card per line — "4 Lightning Bolt"</label>
+      <textarea id="input-a" placeholder="4 Faerie Miscreant&#10;4 Counterspell&#10;5 Island&#10;..."></textarea>
+    </div>
+  </div>
+  <div class="selector-panel">
+    <p class="panel-label">Deck B</p>
+    <div class="pills" id="pills-b">
+      <button class="pill" onclick="pick('b','faeries',this)">Dimir Faeries</button>
+      <button class="pill" onclick="pick('b','burn',this)">Mono-Red Burn</button>
+      <button class="pill" onclick="pick('b','stompy',this)">Green Stompy</button>
+      <button class="pill" onclick="pick('b','affinity',this)">Affinity</button>
+      <button class="pill" onclick="pick('b','cawgates',this)">Caw-Gates</button>
+      <button class="pill" onclick="pick('b','bogles',this)">Bogles</button>
+      <button class="pill" onclick="pick('b','rakdos',this)">Rakdos Madness</button>
+      <button class="pill" onclick="pick('b','pizza',this)">Devoted Pizza</button>
+      <button class="pill" onclick="pick('b','ww',this)">WW Standard</button>
+      <button class="pill" onclick="pick('b','wwskies',this)">WW Skies</button>
+      <button class="pill" onclick="pick('b','wwboros',this)">WW Boros</button>
+      <button class="pill" style="font-style:italic" onclick="pick('b','custom',this)">Custom…</button>
+    </div>
+    <div class="custom-wrap" id="custom-b">
+      <label for="input-b">One card per line — "4 Lightning Bolt"</label>
+      <textarea id="input-b" placeholder="4 Squadron Hawk&#10;4 Counterspell&#10;7 Island&#10;..."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn primary" id="b1" onclick="go(1)" disabled>Simulate 1 game</button>
+  <button class="btn" id="b5" onclick="go(5)" disabled>5 games</button>
+  <button class="btn" id="b10" onclick="go(10)" disabled>10 games</button>
+  <button class="btn" id="cancel-btn" onclick="cancelled=true" style="display:none;color:var(--red);border-color:var(--red)">Cancel</button>
+  <button class="btn ghost" onclick="resetAll()">Reset all</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+  <input type="checkbox" id="parallel-toggle" style="width:15px;height:15px;cursor:pointer;accent-color:var(--green)">
+  <label for="parallel-toggle" style="font-size:13px;color:var(--text2);cursor:pointer;user-select:none">Run in parallel <span style="color:var(--text3)">(faster but may hit rate limits)</span></label>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+    <label for="model-select" style="font-size:13px;color:var(--text2);white-space:nowrap">Model:</label>
+    <select id="model-select" style="font-size:13px;font-family:inherit;padding:5px 10px;border-radius:var(--r);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer;">
+      <option value="claude-haiku-4-5-20251001">Haiku 4.5 — fast</option>
+      <option value="claude-sonnet-4-6">Sonnet 4.6 — smarter</option>
+      <option value="claude-opus-4-6">Opus 4.6 — best</option>
+    </select>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><p class="lbl">Played</p><p class="val" id="s-n">0</p></div>
+  <div class="stat"><p class="lbl" id="lbl-aw">A wins</p><p class="val av" id="s-aw">0</p></div>
+  <div class="stat"><p class="lbl" id="lbl-bw">B wins</p><p class="val bv" id="s-bw">0</p></div>
+  <div class="stat">
+    <p class="lbl">A win rate</p>
+    <p class="val" id="s-r">—</p>
+    <div class="rate-bar"><div class="rate-a" id="bar-a" style="width:0%"></div><div class="rate-b" id="bar-b" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="log">
+  <div class="log-hdr">
+    <span>Game log</span>
+    <button class="btn ghost" style="margin:0;padding:4px 10px;font-size:12px" onclick="clearLog()">Clear</button>
+  </div>
+  <div class="log-body" id="log-body">
+    <div class="empty">Select two decks and run a simulation.</div>
+  </div>
+</div>
+
+<script>
+const DECKS = {
+  faeries:  { name:'Dimir Faeries',     desc:'UB tempo',        color:'#185FA5', list:`4 Faerie Miscreant\n4 Spellstutter Sprite\n4 Ninja of the Deep Hours\n2 Augur of Bolas\n2 Delver of Secrets\n4 Brainstorm\n4 Counterspell\n4 Preordain\n3 Snuff Out\n3 Disfigure\n2 Mutagenic Growth\n2 Snap\n4 Dimir Aqueduct\n4 Contaminated Aquifer\n4 Dismal Backwater\n5 Island\n5 Swamp` },
+  burn:     { name:'Mono-Red Burn',     desc:'Red aggro',       color:'#c0392b', list:`4 Rift Bolt\n4 Lightning Bolt\n4 Chain Lightning\n4 Lava Spike\n4 Fireblast\n4 Skullcrack\n4 Needle Drop\n4 Searing Blaze\n4 Thermo-Alchemist\n4 Ghitu Lavarunner\n20 Mountain` },
+  stompy:   { name:'Mono-Green Stompy', desc:'Green aggro',     color:'#27ae60', list:`4 Nettle Sentinel\n4 Quirion Ranger\n4 Young Wolf\n4 Nest Invader\n4 Skarrgan Pit-Skulk\n4 Rancor\n4 Hunger of the Howlpack\n4 Vines of Vastwood\n4 Aspect of Hydra\n4 Savage Swipe\n4 Mutagenic Growth\n4 Llanowar Elves\n12 Forest` },
+  affinity: { name:'Affinity',          desc:'Artifact aggro',  color:'#d35400', list:`4 Carapace Forger\n4 Myr Enforcer\n4 Frogmite\n4 Atog\n4 Thoughtcast\n4 Galvanic Blast\n4 Springleaf Drum\n4 Gearseeker Serpent\n4 Chromatic Star\n4 Ichor Wellspring\n4 Darksteel Citadel\n4 Great Furnace\n4 Seat of the Synod\n4 Vault of Whispers\n4 Silverbluff Bridge` },
+  cawgates: { name:'Caw-Gates',         desc:'WU control',      color:'#2980b9', list:`4 Squadron Hawk\n4 Kor Skyfisher\n4 Glint Hawk\n4 Thraben Inspector\n4 Brainstorm\n4 Preordain\n4 Counterspell\n2 Snap\n2 Journey to Nowhere\n2 Prismatic Strands\n4 Azorius Chancery\n4 Basilisk Gate\n4 Azorius Guildgate\n7 Island\n7 Plains` },
+  bogles:   { name:'Bogles',            desc:'Hexproof auras',  color:'#16a085', list:`4 Slippery Bogle\n4 Silhana Ledgewalker\n4 Gladecover Scout\n4 Abundant Growth\n4 Ethereal Armor\n4 Spider Umbra\n4 Hyena Umbra\n4 Spirit Mantle\n4 Rancor\n4 Ancestral Mask\n4 Utopia Sprawl\n4 Aura Gnarlid\n6 Forest\n6 Plains` },
+  rakdos:   { name:'Rakdos Madness',    desc:'BR madness burn', color:'#8e1a2e', list:`4 Insolent Neonate\n4 Merchant of the Vale\n4 Blazing Rootwalla\n4 Alms of the Vein\n4 Fiery Temper\n4 Lightning Bolt\n4 Chain Lightning\n4 Rift Bolt\n4 Bump in the Night\n4 Reckless Impulse\n4 Rakdos Carnarium\n4 Bloodfell Caves\n6 Mountain\n6 Swamp` },
+  pizza:    { name:'Devoted Pizza',     desc:'UGr combo',       color:'#0a7a4a', list:`4 Devoted Druid\n4 Writhing Chrysalis\n3 Guac & Marshmallow Pizza\n4 Cryogen Relic\n4 Abundant Growth\n4 Preordain\n2 Ponder\n2 Lorien Revealed\n1 Tamiyo's Safekeeping\n3 Retraction Helix\n2 Dispel\n2 First Day of Class\n4 Perilous Research\n2 Mystical Teachings\n4 Bountiful Landscape\n1 Rimewood Falls\n1 Volatile Fjord\n6 Island\n2 Forest\n1 Mountain\n4 Khalni Garden` },
+  ww:       { name:'WW Standard',       desc:'Mono-white aggro · inspector engine', color:'#b5924a', list:`4 Novice Inspector\n4 Lunarch Veteran\n4 Thraben Inspector\n4 Raffine's Informant\n4 Kor Skyfisher\n3 Leonardo, Big Brother\n4 Militia Bugler\n4 Battle Screech\n4 Thraben Charm\n3 Prismatic Strands\n2 Journey to Nowhere\n2 Guardians' Pledge\n2 Idyllic Grange\n16 Plains` },
+  wwskies:  { name:'WW Skies',          desc:'Mono-white · Squadron Hawk flyers', color:'#6b9ec9', list:`4 Novice Inspector\n4 Lunarch Veteran\n4 Thraben Inspector\n4 Raffine's Informant\n4 Kor Skyfisher\n4 Squadron Hawk\n2 Leonardo, Big Brother\n4 Battle Screech\n4 Thraben Charm\n3 Prismatic Strands\n3 Guardians' Pledge\n2 Idyllic Grange\n18 Plains` },
+  wwboros:  { name:'WW Boros',          desc:'White-Red · Rally the Peasants finisher', color:'#c04a1a', list:`4 Novice Inspector\n4 Lunarch Veteran\n4 Thraben Inspector\n4 Raffine's Informant\n4 Kor Skyfisher\n3 Leonardo, Big Brother\n3 Militia Bugler\n4 Battle Screech\n4 Thraben Charm\n3 Prismatic Strands\n3 Rally the Peasants\n4 Boros Garrison\n16 Plains` },
+  custom:   { name:'Custom Deck',       desc:'User list',       color:'#8e44ad', list:'' }
+};
+
+const sel = { a: null, b: null };
+const stats = { n:0, aw:0, bw:0 };
+let busy = false;
+let cancelled = false;
+const MAX_RETRIES = 3;
+
+function pick(side, key, el) {
+  document.querySelectorAll(`#pills-${side} .pill`).forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  sel[side] = key;
+  const d = DECKS[key];
+  document.getElementById(`${side}-name`).textContent = d.name;
+  document.getElementById(`${side}-name`).style.color = d.color;
+  document.getElementById(`${side}-desc`).textContent = d.desc;
+  document.getElementById(`custom-${side}`).style.display = key === 'custom' ? 'block' : 'none';
+  document.getElementById(`lbl-${side}w`).textContent = d.name + ' wins';
+  checkReady();
+}
+
+function checkReady() {
+  const ok = sel.a && sel.b;
+  ['b1','b5','b10'].forEach(id => { document.getElementById(id).disabled = !ok || busy; });
+}
+
+function getList(side) {
+  const k = sel[side];
+  if (!k) return null;
+  return k === 'custom' ? (document.getElementById(`input-${side}`).value.trim() || null) : DECKS[k].list;
+}
+
+function getName(side) {
+  const k = sel[side];
+  return k ? DECKS[k].name : `Deck ${side.toUpperCase()}`;
+}
+
+async function go(n) {
+  if (!sel.a || !sel.b || busy) return;
+  const la = getList('a'), lb = getList('b');
+  if (!la || !lb) { alert('Please fill in both decklists.'); return; }
+  busy = true; cancelled = false;
+  ['b1','b5','b10'].forEach(id => document.getElementById(id).disabled = true);
+  document.getElementById('cancel-btn').style.display = 'inline-block';
+  const logBody = document.getElementById('log-body');
+  if (logBody.querySelector('.empty')) logBody.innerHTML = '';
+
+  const parallel = document.getElementById('parallel-toggle').checked;
+
+  if (parallel) {
+    const spinRow = document.createElement('div');
+    spinRow.className = 'spinner-row'; spinRow.id = 'spin';
+    spinRow.innerHTML = `<span class="spinner"></span><span id="spin-txt">Simulating ${n} game${n>1?'s':''} in parallel…</span>`;
+    logBody.prepend(spinRow);
+    const results = await Promise.all(
+      Array.from({length: n}, (_, i) => new Promise(r => setTimeout(r, i * 400)).then(() => sim(la, lb, 'spin-txt')))
+    );
+    document.getElementById('spin')?.remove();
+    for (let i = results.length - 1; i >= 0; i--) {
+      const res = results[i];
+      if (res.ok) { const aWon = res.data.winner==='Deck A'; stats.n++; if(aWon) stats.aw++; else stats.bw++; logBody.prepend(makeEntry(res.data, aWon)); }
+      else if (res.error !== 'Cancelled.') logBody.prepend(makeErr(res.error));
+    }
+    refreshStats();
+  } else {
+    for (let i = 0; i < n; i++) {
+      if (cancelled) break;
+      const spinRow = document.createElement('div');
+      spinRow.className = 'spinner-row'; spinRow.id = 'spin';
+      spinRow.innerHTML = `<span class="spinner"></span><span id="spin-txt">Game ${i+1} of ${n}…</span>`;
+      logBody.prepend(spinRow);
+      const res = await sim(la, lb, 'spin-txt');
+      document.getElementById('spin')?.remove();
+      if (res.ok) {
+        const aWon = res.data.winner==='Deck A';
+        stats.n++; if(aWon) stats.aw++; else stats.bw++;
+        refreshStats(); logBody.prepend(makeEntry(res.data, aWon));
+      } else if (res.error !== 'Cancelled.') {
+        logBody.prepend(makeErr(res.error));
+      }
+      if (i < n-1 && !cancelled) await new Promise(r => setTimeout(r, 1200));
+    }
+  }
+
+  busy = false; cancelled = false;
+  document.getElementById('cancel-btn').style.display = 'none';
+  checkReady();
+}
+
+async function sim(la, lb, statusElId) {
+  if (cancelled) return { ok:false, error:'Cancelled.' };
+
+  const setStatus = msg => { const el = document.getElementById(statusElId); if (el) el.textContent = msg; };
+
+  const seed = Math.floor(Math.random() * 100000);
+  const scenario = [
+    'Deck A draws well above average — explosive curve or key cards early',
+    'Deck B draws well above average — explosive curve or key cards early',
+    'Both players draw average hands — sequencing and card interactions decide the game',
+    'Deck A has a mediocre draw — flooding or missing a key piece',
+    'Deck B has a mediocre draw — flooding or missing a key piece'
+  ][seed % 5];
+
+  const prompt = `You are a Pauper Magic: The Gathering expert. Simulate one complete game between two decks. Both players play optimally given their draws. Apply real variance.
+
+GAME SEED: ${seed}
+VARIANCE SCENARIO: ${scenario}
+
+DECK A — ${getName('a')}:
+${la}
+
+DECK B — ${getName('b')}:
+${lb}
+
+Return ONLY valid JSON — no markdown, no backticks:
+{"winner":"Deck A" or "Deck B","turns":<integer>,"key_moments":["Turn 1: ..."],"reasoning":"<one sentence>"}
+
+key_moments: 3–5 entries with specific card names and life totals.`;
+
+  const model = document.getElementById('model-select').value;
+  const reqBody = JSON.stringify({ model, max_tokens: 1024, messages: [{ role: 'user', content: prompt }] });
+
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    if (cancelled) return { ok:false, error:'Cancelled.' };
+    try {
+      setStatus(attempt === 0 ? (document.getElementById('spin-txt')?.textContent || 'Simulating…') : `Rate limited — retrying (${attempt}/${MAX_RETRIES})…`);
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: reqBody
+      });
+      const d = await r.json();
+      const errMsg = d?.error?.message || '';
+      const isRateLimit = r.status === 429 || errMsg.toLowerCase().includes('rate limit');
+
+      if (isRateLimit) {
+        if (attempt === MAX_RETRIES) return { ok:false, error:'Rate limited. Wait a moment and try again.' };
+        const wait = (2 ** attempt) * 2000 + Math.random() * 1000;
+        setStatus(`Rate limited — waiting ${Math.round(wait/1000)}s… (retry ${attempt+1}/${MAX_RETRIES})`);
+        await new Promise(res => setTimeout(res, wait));
+        continue;
+      }
+      if (!r.ok) return { ok:false, error:`API ${r.status}: ${errMsg || JSON.stringify(d).slice(0,200)}` };
+      if (!d.content) return { ok:false, error:'No content in response: '+JSON.stringify(d).slice(0,200) };
+
+      const raw = d.content.map(b=>b.text||'').join('').trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'').trim();
+      if (raw.toLowerCase().includes('rate limit')) {
+        if (attempt === MAX_RETRIES) return { ok:false, error:'Rate limited. Wait a moment and try again.' };
+        const wait = (2 ** attempt) * 2000 + Math.random() * 1000;
+        setStatus(`Rate limited — waiting ${Math.round(wait/1000)}s… (retry ${attempt+1}/${MAX_RETRIES})`);
+        await new Promise(res => setTimeout(res, wait));
+        continue;
+      }
+      return { ok:true, data:JSON.parse(raw) };
+    } catch(e) {
+      if (attempt === MAX_RETRIES) return { ok:false, error:e.message||String(e) };
+      const wait = (2 ** attempt) * 1000;
+      setStatus(`Error — retrying in ${Math.round(wait/1000)}s…`);
+      await new Promise(res => setTimeout(res, wait));
+    }
+  }
+}
+
+function makeEntry(res, aWon) {
+  const na = getName('a'), nb = getName('b');
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+  div.innerHTML = `<div class="log-top">
+    <span class="badge ${aWon?'a':'b'}">${aWon?'A wins':'B wins'}</span>
+    <span class="log-title">${aWon?na:nb} defeated ${aWon?nb:na}</span>
+    <span class="log-turns">${res.turns} turns</span>
+  </div>
+  <ul class="moments">${(res.key_moments||[]).map(m=>`<li>${m}</li>`).join('')}</ul>
+  <p class="reason">${res.reasoning||''}</p>`;
+  return div;
+}
+
+function makeErr(msg) {
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+  div.innerHTML = `<div class="log-top"><span class="badge err">ERROR</span><span class="log-title" style="color:var(--text2)">Simulation failed</span></div><p class="err-msg">${msg}</p>`;
+  return div;
+}
+
+function refreshStats() {
+  document.getElementById('s-n').textContent = stats.n;
+  document.getElementById('s-aw').textContent = stats.aw;
+  document.getElementById('s-bw').textContent = stats.bw;
+  if (stats.n > 0) {
+    const pct = Math.round((stats.aw/stats.n)*100);
+    document.getElementById('s-r').textContent = pct+'%';
+    document.getElementById('bar-a').style.width = pct+'%';
+    document.getElementById('bar-b').style.width = (100-pct)+'%';
+  }
+}
+
+function clearLog() {
+  document.getElementById('log-body').innerHTML = '<div class="empty">Select two decks and run a simulation.</div>';
+}
+
+function resetAll() {
+  stats.n=0; stats.aw=0; stats.bw=0;
+  ['s-n','s-aw','s-bw'].forEach(id=>document.getElementById(id).textContent='0');
+  document.getElementById('s-r').textContent='—';
+  document.getElementById('bar-a').style.width='0%';
+  document.getElementById('bar-b').style.width='0%';
+  clearLog();
+}
+</script>
+</body>
+</html>
